@@ -89,6 +89,52 @@
 - Verification: The plain `pytest` command was unavailable on PATH, so all test runs used `.venv\Scripts\python.exe -m pytest`. The baseline passed (1 test). Ran the suite after each small implementation change; an initial path-cleanup failure was corrected and retested. Final suite: 63 passed. Coverage includes all ten cases, full and short Windows forms, blank and unsupported input, mixed errors, private paths sharing a key, module spelling, package details, SQLite schema, save/read/miss/reopen, duplicate keys, SQL-looking text, rollback after a failed save, and the default path. Git whitespace check passed.
 - Screenshot:
 
+### Gate 3: Tasks 2.5 and 2.6
+
+- Prompt:
+  > Read AGENTS.md, docs/02-plan.md, docs/03-design.md and docs/04-build-notes.md.
+  > If the plan and design disagree, follow docs/03-design.md.
+  > Stage: Build. Do tasks 2.5 and 2.6 only.
+  >
+  > Task 2.5 (app/gemini.py):
+  > - Read GEMINI_API_KEY and GEMINI_MODEL from the environment (python-dotenv).
+  > - Send the exact system prompt from section 5 of docs/03-design.md.
+  > - Send only the case ID and the extracted detail as input. Never send the
+  >   original pasted text or any local path.
+  > - Set a request timeout.
+  > - Parse the reply as JSON. Accept only an object with "explanation" (nonblank
+  >   string), "steps" (1 to 5 nonblank strings) and "final_check" (nonblank string).
+  > - Any timeout, API error or invalid reply must raise one clear exception
+  >   (GeminiUnavailable).
+  > - Write tests/test_gemini.py. Mock the API. Test: a valid reply, a timeout,
+  >   invalid JSON, a missing field, and an empty steps list.
+  >   Tests must never call the real Gemini API.
+  >
+  > Task 2.6 (app/main.py):
+  > - Add POST /api/fix with the request and response shapes from section 2
+  >   of docs/03-design.md.
+  > - Flow: validate input, normalize and match the case, look in SQLite first,
+  >   on a miss call Gemini, save only complete successful fixes, return the fix.
+  > - Failures return JSON {"code": ..., "message": ...} with the HTTP status and
+  >   exact messages from section 7 of docs/03-design.md
+  >   (empty_input, invalid_request, unsupported_error, gemini_unavailable,
+  >   database_unavailable).
+  > - A database read failure must stop the request before calling Gemini.
+  > - Update tests/test_app.py with a temporary database and mocked Gemini:
+  >   a successful fix, the same error twice (the second call must not call Gemini),
+  >   blank input, an unsupported error, invalid request body, Gemini failure
+  >   (nothing is saved), and database failure.
+  >
+  > Run pytest after each small change. All tests must pass.
+  > Do not change the HTML page yet.
+  > Update EVIDENCE.md under "Stage 4: Build" with this prompt, result,
+  > model and effort for Gate 3. Keep the earlier entries.
+- What Codex did: Added `app/gemini.py` using python-dotenv and the environment's Gemini key and model, the exact design system prompt, a 15-second request timeout, and JSON input containing only the normalized case ID and extracted detail. Added strict validation for exactly the three required response fields, nonblank strings, and one to five steps. Configuration failures, timeouts, API errors, and invalid replies raise `GeminiUnavailable`. Added `POST /api/fix` with strict string input validation, normalization, SQLite lookup before Gemini, successful-fix saving, and the exact error statuses and messages. Database read failures stop before Gemini; failed writes return the database error. Added mocked Gemini tests and temporary-database endpoint tests. Kept the HTML page and all earlier evidence entries unchanged.
+- Model / effort: GPT-6 Codex; the exact model variant and effort setting were unavailable.
+- Why this model/effort: Used the session's assigned model for the two scoped Build tasks, their automated tests, and the evidence update.
+- Verification: Ran `.venv\Scripts\python.exe -m pytest` after each small code change. Baseline: 63 passed. The initial Gemini tests caught a test selecting the folder-tree text block instead of section 5's prompt; corrected that extraction and reran: 96 passed. After endpoint integration: 121 passed in 10.83s. Tests cover the exact prompt, environment settings, timeout configuration, valid and invalid JSON replies, missing and extra fields, blank and mistyped values, step limits, safe case/detail input, cache reuse, separate module keys, every specified API error, no saved row after Gemini failure, no Gemini call after database read failure, rollback on save failure, and returning the first saved fix. API clients are mocked; no real Gemini API calls were made. Git whitespace check passed.
+- Screenshot:
+
 ## Stage 5: Test
 - Prompt:
 - What Codex did:
