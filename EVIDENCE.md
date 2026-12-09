@@ -206,8 +206,28 @@
 
 ## Stage 6: Review
 - Prompt:
-- What Codex did:
-- Model / effort:
-- Why this model/effort:
-- Verification:
-- Screenshot:
+  > Read AGENTS.md, docs/02-plan.md, docs/03-design.md, docs/05-test-report.md
+  > and all files in app/ and tests/.
+  > Stage: Review. Do task 2.9 only.
+  >
+  > 1. Code review: read every file in app/ and look for bugs, security problems
+  >    (secrets, unsafe HTML, SQL, logging of user text), unclear code and
+  >    missing function comments. Write findings in docs/06-review.md as a table:
+  >    file, issue, severity (blocker / minor), and what to do.
+  > 2. Fix only the blockers and missing function comments. Do not refactor
+  >    or add features. Run pytest after each change. All tests must pass.
+  > 3. Create scripts/review_samples.py. For each of the 10 example errors in
+  >    docs/04-build-notes.md it must: normalize the error, call the real Gemini
+  >    function from app/gemini.py once, and print the case ID and the fix.
+  >    It must also write all results to docs/07-sample-fixes.md.
+  >    Do NOT run this script yourself. Do NOT read or print .env.
+  >    The user will run it.
+  > 4. Check that .env is in .gitignore and that no API key appears in any
+  >    tracked file or in the git history (search with git log -S "AIza").
+  > 5. Update EVIDENCE.md under "Stage 6: Review" with this prompt, result,
+  >    model and effort. Mention that real Gemini samples are still to be reviewed.
+- What Codex did: Read every requested source and document, including the build notes. Wrote docs/06-review.md with a findings table and file-by-file security/comment review. Found no code blockers or missing function comments; left two minor findings unchanged and made no app changes. Added the manual ten-case Gemini sample collector and 12 offline tests for documented samples, normalization, report formatting and failure markers. Created docs/07-sample-fixes.md as an explicit pending placeholder, which the user's run will replace. Did not execute the collector entry point, make real Gemini calls, or open/print .env. Real Gemini samples are still to be generated and reviewed for accuracy, simple English, numbered steps, and operating-system fit. No Deploy or Automate work was done.
+- Model / effort: GPT-6 Codex, the session's assigned model; the exact model variant and effort setting were not exposed.
+- Why this model/effort: Used the assigned session model for the scoped code/security review, manual review tool and offline validation; did not select a different model or effort setting.
+- Verification: Initial sandboxed baseline had 87 passes and 45 temporary-directory permission errors. Approved baseline retry: 132 passed, one cache warning, in 9.03s. After script/tests: 144 passed, including a docstring warning that was corrected. After that correction: 144 passed, one existing pytest cache warning, in 8.29s, exit code 0. After writing the review documents and evidence: 144 passed, one existing cache warning, in 7.82s. Each test process disabled dotenv loading with PYTHON_DOTENV_DISABLED=1; tests never called the collector entry point. Confirmed .env is ignored, untracked, and has no reachable path history. git log --all -S "AIza" returned no commits; filename-only key-pattern scans found no matches in tracked files or all 13 reachable commits. Git whitespace check passed, and app source/original tests have no diff. New files were also checked for trailing whitespace and final newlines.
+- Screenshot: None; this task performed source review and offline pytest checks.
