@@ -177,11 +177,32 @@
 
 ## Stage 5: Test
 - Prompt:
-- What Codex did:
-- Model / effort:
-- Why this model/effort:
-- Verification:
-- Screenshot:
+  > Read AGENTS.md, docs/02-plan.md (Definition of Done), docs/03-design.md
+  > and all files in app/ and tests/.
+  > Stage: Test. Do task 2.8 only.
+  >
+  > 1. Run the full pytest suite and report the result.
+  > 2. Compare the tests against the Definition of Done in docs/02-plan.md.
+  >    List any item that has no test.
+  > 3. Add tests only (do not change files in app/) for these cases:
+  >    - Input that has two different errors in one paste (must be unsupported_error)
+  >    - The same error with different usernames in the path (same key)
+  >    - A very long input (more than 5000 characters) and report what happens
+  >    - Input with HTML or script text, such as <script>alert(1)</script>
+  >    - A Python module name with dots and capital letters
+  >    - Gemini failing on the first request, then working on the second
+  >      (the first must not be saved)
+  > 4. If a new test fails because of a real bug in the app, do NOT fix it.
+  >    Keep the test, mark the failing result clearly, and report it.
+  > 5. Write docs/05-test-report.md with a table: test name, what it checks,
+  >    pass or fail, and notes. List all bugs found at the end.
+  > Update EVIDENCE.md under "Stage 5: Test" with this prompt, result,
+  > model and effort.
+- What Codex did: Read all requested requirements and app/test sources. Added seven endpoint test functions (11 cases) for all six requested scenarios, using mocked Gemini and temporary SQLite files. Wrote docs/05-test-report.md with results for every test function, coverage gaps for all eight Definition of Done items, long-input observations, browser limitations and bugs found. No app/ files were changed. No app bug was demonstrated and no regression was skipped or marked xfail. Browser checks remain incomplete because browser access was unavailable and native Chrome fallback encountered user input followed by a minimized window. Stopped the temporary mocked local server.
+- Model / effort: GPT-6 Codex; the exact model variant and effort setting were not exposed in this session.
+- Why this model/effort: Used the assigned session model for scoped regression tests and coverage reporting; did not change the model or effort setting.
+- Verification: Initial sandboxed run: 87 passed, 34 temporary-directory setup errors. Approved baseline retry: 121 passed, one cache warning in 6.99s. First expanded run could not write optional JUnit XML, so reran without it. Final `.venv\Scripts\python.exe -m pytest`: 132 passed, one cache warning in 8.38s, exit code 0. Long supported paste (5,622 characters) returned 200; unsupported paste (5,614) returned 422. Final app diff was empty. Browser results are explicitly not claimed as passed.
+- Screenshot: None; browser verification was blocked.
 
 ## Stage 6: Review
 - Prompt:

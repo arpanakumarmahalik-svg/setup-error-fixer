@@ -209,3 +209,115 @@ def test_module_details_have_separate_fixes(client, mock_gemini):
     assert mock_gemini.call_count == 2
     assert mock_gemini.call_args_list[0].args == ("python_module_missing", "PIL.Image")
     assert mock_gemini.call_args_list[1].args == ("python_module_missing", "requests")
+
+
+@pytest.mark.parametrize("text", [
+    "pip is not recognized\nnode: command not found",
+    "ModuleNotFoundError: No module named 'PIL.Image'\nfatal: not a git repository",
+])
+def test_two_different_errors_are_unsupported(client, mock_gemini, database_path, text):
+    # Mixed diagnostics must stop before Gemini or database storage.
+    response = client.post("/api/fix", json={"error": text})
+    assert response.status_code == 422
+    assert response.json()["code"] == "unsupported_error"
+    mock_gemini.assert_not_called()
+    assert not database_path.exists()
+
+
+def test_different_usernames_use_same_key(client, mock_gemini, database_path, fix):
+    # Changing only a Windows username must reuse one saved answer.
+    for username in ["Ana", "Sam"]:
+        text = rf"ENOENT: no such file or directory, open 'C:\Users\{username}\My App\package.json'"
+        response = client.post("/api/fix", json={"error": text})
+        assert response.status_code == 200
+        assert response.json() == fix
+    mock_gemini.assert_called_once_with("npm_package_json_missing", None)
+    with closing(sqlite3.connect(database_path)) as connection:
+        assert connection.execute("SELECT lookup_key FROM saved_fixes").fetchall() == [
+            ("npm_package_json_missing",)
+        ]
+
+
+@pytest.mark.parametrize("supported", [True, False], ids=["supported", "unsupported"])
+def test_input_over_5000_characters(client, mock_gemini, database_path, fix, supported):
+    # Characterize long pastes; the design specifies no maximum input length.
+    text = "context " * 700 + "\n" + ("pip is not recognized" if supported else "unknown issue")
+    assert len(text) > 5000
+    response = client.post("/api/fix", json={"error": text})
+    if supported:
+        assert response.status_code == 200
+        assert response.json() == fix
+        mock_gemini.assert_called_once_with("pip_not_recognized", None)
+        assert database.read_fix("pip_not_recognized") == fix
+    else:
+        assert response.status_code == 422
+        assert response.json()["code"] == "unsupported_error"
+        mock_gemini.assert_not_called()
+        assert not database_path.exists()
+
+
+@pytest.mark.parametrize("text", [
+    "<script>alert(1)</script>",
+    "<h1>pip is not recognized</h1>",
+    "ModuleNotFoundError: No module named '<script>alert(1)</script>'",
+])
+def test_html_only_input_is_unsupported(client, mock_gemini, database_path, text):
+    # Markup alone and invalid module details cannot become a supported fix.
+    response = client.post("/api/fix", json={"error": text})
+    assert response.status_code == 422
+    assert response.json()["code"] == "unsupported_error"
+    assert "<script>" not in response.text
+    mock_gemini.assert_not_called()
+    assert not database_path.exists()
+
+
+def test_script_context_is_not_sent_to_gemini(client, mock_gemini, fix):
+    # Extra script text around one valid diagnostic is excluded from AI input.
+    response = client.post("/api/fix", json={
+        "error": "<script>alert(1)</script>\npip is not recognized",
+    })
+    assert response.status_code == 200
+    assert response.json() == fix
+    mock_gemini.assert_called_once_with("pip_not_recognized", None)
+
+
+def test_dotted_capitalized_module_preserves_key(client, mock_gemini, database_path, fix):
+    # Python's case-sensitive dotted names stay distinct through API and SQLite.
+    for module in ["MyPackage.Tools", "mypackage.tools", "MyPackage.Tools"]:
+        response = client.post("/api/fix", json={
+            "error": f"ModuleNotFoundError: No module named '{module}'",
+        })
+        assert response.status_code == 200
+        assert response.json() == fix
+    assert [call.args for call in mock_gemini.call_args_list] == [
+        ("python_module_missing", "MyPackage.Tools"),
+        ("python_module_missing", "mypackage.tools"),
+    ]
+    with closing(sqlite3.connect(database_path)) as connection:
+        keys = connection.execute("SELECT lookup_key FROM saved_fixes ORDER BY lookup_key").fetchall()
+    assert keys == [
+        ("python_module_missing:MyPackage.Tools",),
+        ("python_module_missing:mypackage.tools",),
+    ]
+
+
+def test_gemini_failure_then_success(client, mock_gemini, database_path, fix):
+    # A failed first request leaves no row; retry generates and then caches a fix.
+    mock_gemini.side_effect = [gemini.GeminiUnavailable(), fix]
+    first = client.post("/api/fix", json={"error": "pip is not recognized"})
+    assert first.status_code == 503
+    assert first.json() == {
+        "code": "gemini_unavailable",
+        "message": "We could not get a fix right now. Please try again in a moment.",
+    }
+    with closing(sqlite3.connect(database_path)) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM saved_fixes").fetchone()[0] == 0
+    second = client.post("/api/fix", json={"error": "pip is not recognized"})
+    assert second.status_code == 200
+    assert second.json() == fix
+    assert database.read_fix("pip_not_recognized") == fix
+    third = client.post("/api/fix", json={"error": "pip is not recognized"})
+    assert third.status_code == 200
+    assert third.json() == fix
+    assert mock_gemini.call_count == 2
+    assert all(call.args == ("pip_not_recognized", None) for call in mock_gemini.call_args_list)
