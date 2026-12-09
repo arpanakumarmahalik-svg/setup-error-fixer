@@ -15,4 +15,9 @@
 - Screenshot:
 
 ## Stage 3: Design
-(same format)
+- Prompt: Read `AGENTS.md`, `README.md`, `docs/01-understand.md`, and `docs/02-plan.md`. Show the full planned app tree, define each endpoint and its request and response bodies, design the SQLite table and lookup key, specify error normalization, write the exact Gemini system prompt, sketch the page, and list failures and user messages. Save the design in `docs/03-design.md` and update this evidence log. Do not write app code.
+- What Codex did: Wrote `docs/03-design.md` with the planned file tree, two endpoints, the SQLite schema, normalization and matching rules for all ten cases, the Gemini system prompt, the page layout, and user-facing error messages. Updated this evidence entry. No app code was written.
+- Model / effort: GPT-6 Codex. The effort setting was unavailable.
+- Why this model/effort: Used the session's assigned model to turn the agreed scope and plan into a design for implementation.
+- Verification: Checked the seven design sections and ran Git's whitespace check. This stage has no app tests, and pytest is not installed in the local Python environment.
+- Screenshot:
