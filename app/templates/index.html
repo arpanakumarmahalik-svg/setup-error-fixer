@@ -4,9 +4,101 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Setup Error Fixer</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f4f7fa; color: #223044; font-family: system-ui, sans-serif; line-height: 1.6; }
+        main { max-width: 720px; margin: 40px auto; padding: 28px; background: white; border: 1px solid #d9e2ec; border-radius: 12px; }
+        h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
+        h2 { margin: 24px 0 8px; font-size: 1.2rem; }
+        label { display: block; margin: 24px 0 8px; font-weight: 600; }
+        textarea { display: block; width: 100%; min-height: 160px; padding: 12px; border: 1px solid #78879b; border-radius: 6px; font: inherit; resize: vertical; }
+        button { margin-top: 16px; padding: 10px 24px; border: 0; border-radius: 6px; background: #215bc0; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+        button:disabled { opacity: 0.65; cursor: wait; }
+        :focus-visible { outline: 3px solid #215bc0; outline-offset: 3px; }
+        #message { margin-bottom: 0; }
+        #result { border-top: 1px solid #d9e2ec; margin-top: 24px; }
+        #result p, #result li, #message { white-space: pre-wrap; overflow-wrap: anywhere; }
+        ol { padding-left: 28px; }
+        li + li { margin-top: 12px; }
+        @media (max-width: 600px) {
+            main { margin: 16px; padding: 20px; }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
 </head>
 <body>
-    <h1>Setup Error Fixer</h1>
-    <p>Step-by-step help for setup errors is coming soon.</p>
+    <main>
+        <h1>Setup Error Fixer</h1>
+        <p>Paste one setup error and get simple steps to fix it.</p>
+        <form id="fix-form">
+            <label for="error">Paste one setup error</label>
+            <textarea id="error" name="error" aria-describedby="message"></textarea>
+            <button type="submit">Get fix</button>
+        </form>
+        <p id="message" role="status" aria-live="polite"></p>
+        <section id="result" aria-label="Your fix" aria-live="polite" hidden>
+            <h2>What happened</h2>
+            <p id="explanation"></p>
+            <h2>Steps to fix it</h2>
+            <ol id="steps"></ol>
+            <h2>Check that it worked</h2>
+            <p id="final-check"></p>
+        </section>
+    </main>
+    <script>
+        const form = document.getElementById("fix-form");
+        const errorInput = document.getElementById("error");
+        const button = form.querySelector("button");
+        const message = document.getElementById("message");
+        const result = document.getElementById("result");
+        const explanation = document.getElementById("explanation");
+        const steps = document.getElementById("steps");
+        const finalCheck = document.getElementById("final-check");
+
+        // Request a fix and display every returned value as plain text.
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (button.disabled) return;
+            result.hidden = true;
+            explanation.textContent = "";
+            steps.textContent = "";
+            finalCheck.textContent = "";
+            message.textContent = "";
+
+            if (!errorInput.value.trim()) {
+                message.textContent = "Paste a setup error first.";
+                errorInput.focus();
+                return;
+            }
+
+            message.textContent = "Looking for a fix...";
+            button.disabled = true;
+            try {
+                const response = await fetch("/api/fix", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ error: errorInput.value })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    message.textContent = data.message;
+                    return;
+                }
+                explanation.textContent = data.explanation;
+                for (const step of data.steps) {
+                    const item = document.createElement("li");
+                    item.textContent = step;
+                    steps.appendChild(item);
+                }
+                finalCheck.textContent = data.final_check;
+                message.textContent = "";
+                result.hidden = false;
+            } catch (error) {
+                message.textContent = "We could not reach the app. Check your connection and try again.";
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

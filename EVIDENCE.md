@@ -135,6 +135,46 @@
 - Verification: Ran `.venv\Scripts\python.exe -m pytest` after each small code change. Baseline: 63 passed. The initial Gemini tests caught a test selecting the folder-tree text block instead of section 5's prompt; corrected that extraction and reran: 96 passed. After endpoint integration: 121 passed in 10.83s. Tests cover the exact prompt, environment settings, timeout configuration, valid and invalid JSON replies, missing and extra fields, blank and mistyped values, step limits, safe case/detail input, cache reuse, separate module keys, every specified API error, no saved row after Gemini failure, no Gemini call after database read failure, rollback on save failure, and returning the first saved fix. API clients are mocked; no real Gemini API calls were made. Git whitespace check passed.
 - Screenshot:
 
+### Gate 4: Task 2.7
+
+- Prompt:
+  > Read AGENTS.md, docs/03-design.md (sections 6 and 7) and app/main.py.
+  > Stage: Build. Do task 2.7 only.
+  >
+  > Replace the placeholder in app/templates/index.html with the real page.
+  > Put the HTML, CSS and JavaScript in this one file. Do not use any external
+  > libraries, fonts or CDN links.
+  >
+  > The page must have:
+  > - The title "Setup Error Fixer" and a short line: "Paste one setup error and get simple steps to fix it."
+  > - A label and a multiline text box ("Paste one setup error"), and a "Get fix" button.
+  > - On submit: clear the old result and message, show "Looking for a fix...",
+  >   and disable the button until the request ends.
+  > - Send the text to POST /api/fix as JSON {"error": "..."}.
+  > - On success: show three parts - "What happened" (explanation),
+  >   "Steps to fix it" (an HTML ordered list, one item per step) and
+  >   "Check that it worked" (final_check).
+  > - On failure: show the "message" from the JSON error body.
+  >   If the browser cannot reach the app, show:
+  >   "We could not reach the app. Check your connection and try again."
+  > - Blank input: show "Paste a setup error first." and put the cursor back
+  >   in the text box. Do not send a request.
+  > - Keep the pasted text in the box after a failure.
+  > - Show all text with textContent, never innerHTML, so the page is safe.
+  > - Make it clean and simple, readable on a phone, with a light and clear layout.
+  >
+  > Update tests/test_app.py: check that GET / returns 200 and contains
+  > the title, the text box and the "Get fix" button.
+  > Run pytest. All tests must pass.
+  > Do not change the backend logic.
+  > Update EVIDENCE.md under "Stage 4: Build" with this prompt, result,
+  > model and effort for Gate 4. Keep the earlier entries.
+- What Codex did: Replaced the placeholder with a responsive, self-contained page using inline CSS and JavaScript, system fonts, a labeled textarea, and the requested submit button. Added loading and disabled-button states, blank-input focus handling, JSON submission, API and connection messages, and the three success sections with an ordered list. Response values use textContent. Pasted input remains available after failures. Updated the root-page test to check the title, textarea, label, and button. Backend logic and earlier evidence entries were preserved.
+- Model / effort: GPT-6 Codex; the exact model variant and effort setting were unavailable.
+- Why this model/effort: Used the session's assigned model for the scoped single-file page, root-page test, and evidence update.
+- Verification: Ran `.venv\Scripts\python.exe -m pytest`: 121 passed in 6.96s. Git whitespace check passed. Browser interactions were not tested by pytest.
+- Screenshot:
+
 ## Stage 5: Test
 - Prompt:
 - What Codex did:

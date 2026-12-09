@@ -43,10 +43,14 @@ def client():
 
 
 def test_home_returns_200():
-    # Check that the app serves its placeholder page.
+    # Check that the app serves the page and its main form controls.
     with TestClient(app) as client:
         response = client.get("/")
     assert response.status_code == 200
+    assert "<title>Setup Error Fixer</title>" in response.text
+    assert '<textarea id="error"' in response.text
+    assert '<label for="error">Paste one setup error</label>' in response.text
+    assert '<button type="submit">Get fix</button>' in response.text
 
 
 def test_successful_fix(client, fix, mock_gemini):
