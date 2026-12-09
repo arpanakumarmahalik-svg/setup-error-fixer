@@ -9,7 +9,7 @@ Setup Error Fixer will let beginners paste one setup error and get a short expla
 | 2.1 | Build | Sketch the one-page flow and agree on the FastAPI request, fix format, and error responses. Map the ten Stage 1 cases to the messages the app should recognize. | 20 min | Stage 1 |
 | 2.2 | Build | Set up the FastAPI app, dependencies, and pytest. Add an ignored `.env` for local secrets and a sample config with placeholders. Test that the app starts. | 30 min | 2.1 |
 | 2.3 | Build | Validate the pasted text and match the ten supported cases. Add pytest cases for each supported example, blank input, and an unsupported error. | 40 min | 2.2 |
-| 2.4 | Build | Add SQLite storage keyed by the submitted error text. Test saving and reading a fix, including reopening the database. | 35 min | 2.2 |
+| 2.4 | Build | Add SQLite storage keyed by the lookup key from docs/03-design.md (case ID plus details). Test saving and reading a fix, including reopening the database. | 35 min | 2.2 |
 | 2.5 | Build | Add the Gemini call and validate the returned explanation, steps, and final check. Mock the API in tests for success, a timeout, and a malformed reply. | 45 min | 2.2 |
 | 2.6 | Build | Wire the fix endpoint to check SQLite first, call Gemini on a miss, and save successful fixes. Test that repeat submissions skip Gemini and failed calls leave no saved answer. | 40 min | 2.3, 2.4, 2.5 |
 | 2.7 | Build | Create the single HTML page with a text box, submit button, and result area. Render answers as text and show readable messages when input or the service fails. Add a pytest check that the page loads. | 45 min | 2.6 |
@@ -24,7 +24,7 @@ Run `pytest` after each small change once the test setup is in place. Keep autom
 | --- | --- | --- | --- | --- |
 | 3.1 | Deploy | Choose a host from the Stage 1 options after checking that it can run FastAPI and keep the SQLite file across restarts. Identify the database path and required environment variables. | 35 min | 2.9 |
 | 3.2 | Deploy | Configure the start command, set the Gemini key in the host's secret settings, point SQLite at persistent storage, and deploy to a public URL. | 45 min | 3.1 |
-| 3.3 | Deploy | Open the live URL, submit a supported error that has no saved fix, and check the answer. Restart the app and confirm the same submission uses the saved answer. Check that blank and unsupported inputs show clear messages. | 35 min | 3.2 |
+| 3.3 | Deploy | Open the live URL, submit a supported error that has no saved fix, and check the answer. Submit the same error twice and confirm the second answer is instant. Check that blank and unsupported inputs show clear messages. | 35 min | 3.2 |
 | 3.4 | Automate | Add one GitHub Actions workflow that runs `pytest` on pushes and pull requests. Verify a passing run without a Gemini key. | 40 min | 3.3 |
 | 3.5 | Submit | Update the README with local setup, test instructions, and the live URL. Record the deployment and test evidence in `EVIDENCE.md`. | 35 min | 3.3, 3.4 |
 | 3.6 | Submit | Check every item below, open the repository and live links, and submit both links with the evidence. | 20 min | 3.5 |
@@ -42,7 +42,7 @@ Run `pytest` after each small change once the test setup is in place. Keep autom
 - [ ] The public URL opens one page with an error text box, submit button, and result area.
 - [ ] The app recognizes all ten cases in Stage 1 and accepts one pasted error at a time.
 - [ ] Each supported error shows a short explanation, numbered steps in simple English, and a final check.
-- [ ] A supported error without a saved answer gets a fix from Gemini. A repeat of the same text uses the SQLite answer without a second Gemini call, even after the deployed app restarts.
+- [ ] A supported error without a saved answer gets a fix from Gemini. A repeat of the same text uses the SQLite answer without a second Gemini call while the app is running. (The README explains that a free host may reset saved fixes after a restart.)
 - [ ] Blank input, unsupported errors, and temporary Gemini failures show clear messages. Failed Gemini responses are never saved as fixes.
 - [ ] `pytest` passes locally and in GitHub Actions. Tests mock Gemini and cover a successful lookup, saved-answer reuse, invalid input, and service failure.
 - [ ] Functions have short explanatory comments. The local `.env` is ignored by Git, and the deployed key is stored in the host's secret settings.
