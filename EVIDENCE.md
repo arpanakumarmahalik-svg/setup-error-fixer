@@ -21,3 +21,27 @@
 - Why this model/effort: Used the session's assigned model to turn the agreed scope and plan into a design for implementation.
 - Verification: Checked the seven design sections and ran Git's whitespace check. This stage has no app tests, and pytest is not installed in the local Python environment.
 - Screenshot:
+
+## Stage 4: Build
+- Prompt:
+- What Codex did:
+- Model / effort:
+- Why this model/effort:
+- Verification:
+- Screenshot:
+
+## Stage 5: Test
+- Prompt:
+- What Codex did:
+- Model / effort:
+- Why this model/effort:
+- Verification:
+- Screenshot:
+
+## Stage 6: Review
+- Prompt:
+- What Codex did:
+- Model / effort:
+- Why this model/effort:
+- Verification:
+- Screenshot:
