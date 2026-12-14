@@ -240,6 +240,17 @@
 - Reason: Used the assigned session model for the scoped deployment preparation and validation.
 - Verification: Started uvicorn app.main:app --host 0.0.0.0 --port 8000 using the virtual environment; GET / returned 200, then stopped the server and confirmed its process was gone. Set PYTHON_DOTENV_DISABLED=1 for server and tests so .env was not loaded, read or printed. Initial sandbox tests hit temporary-file permission errors; approved retry completed with 144 passed, one existing pytest cache warning, in 34.66 seconds. Git diff whitespace check reported no errors. No live Gemini calls or live deployment were performed.
 
+### Live deployment
+- Prompt: Read README.md, docs/08-deploy-plan.md and EVIDENCE.md. Stage: Deploy. Record the live URL and idle-sleep note in README, add the user's manual deployment and test results here, and run pytest. Do not change app code.
+- Result: The user deployed the app manually to a Render free web service at https://setup-error-fixer.onrender.com/. Codex did not deploy it. Updated README with the live URL and a note that the free host sleeps when idle, so the first visit can be slow.
+- Build command: `pip install -r requirements.txt`, as in docs/08-deploy-plan.md.
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, as in docs/08-deploy-plan.md.
+- User test results: The pip error gave a fix, repeating it was faster, and blank input and unsupported input showed the right messages.
+- Screenshots: [Live app working](screenshots/live-working.png), [Render live service](screenshots/render-live.png).
+- Model / effort: GPT-6 Codex; exact model variant and effort setting were not exposed.
+- Reason: Used the assigned session model to document the user's deployment and run the existing tests without changing app code.
+- Verification: Ran `.venv\Scripts\python.exe -m pytest` with dotenv loading disabled. The sandbox run had 99 passes and 45 temporary-file permission errors. The approved retry outside the sandbox passed all 144 tests in 10.92 seconds, with one existing pytest cache warning (exit code 0). No app code changed. Live test results above were reported by the user, not independently run by Codex.
+
 ## Stage 8: Automate
 
 Not started. Task 3.4 is outside this preparation session.

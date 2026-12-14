@@ -43,6 +43,8 @@ Tests mock Gemini and use temporary databases.
 - Only the 10 error types above are supported. Paste one error at a time.
 - The free Gemini quota can run out, so requests may fail until quota is available again.
 
-Live URL: to be added after deploy
+Live URL: [https://setup-error-fixer.onrender.com/]
+
+The free host sleeps when idle, so the first visit can be slow.
 
 See [the deploy plan](docs/08-deploy-plan.md).
