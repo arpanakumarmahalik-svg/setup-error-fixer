@@ -1,5 +1,22 @@
 ﻿# Codex Evidence Pack
 
+## Lifecycle summary
+
+This table uses only the existing stage entries and docs/. Models are copied as recorded; exact variants were unavailable. Effort is **not recorded** for every stage. Screenshot UI labels have not been used to infer settings.
+
+| Stage | What Codex did | Model and effort used | Why | Evidence (doc or screenshot file) |
+| --- | --- | --- | --- | --- |
+| Understand | Documented ten setup cases, audience, three user stories and scope. | GPT-6 Codex; effort: not recorded | Assigned session model for repository reading and short documentation. | [Understand](docs/01-understand.md) |
+| Plan | Wrote 15 ordered tasks with estimates, dependencies, three risks and Definition of Done. | GPT-6 Codex; effort: not recorded | Turn agreed scope into a two-day plan. | [Plan](docs/02-plan.md) |
+| Design | Defined file tree, endpoints, SQLite schema, normalization, Gemini prompt, page and failures. | GPT-6 Codex; effort: not recorded | Turn scope and plan into an implementation design. | [Design](docs/03-design.md) |
+| Build | Built scaffold, matcher, database, Gemini integration, fix endpoint and single-page interface; added tests. Final Build suite: 121 passed. | GPT-6 Codex; effort: not recorded | Complete scoped Build tasks and regression tests. | [Build notes](docs/04-build-notes.md); Stage 4 entries below |
+| Test | Added seven endpoint test functions (11 cases), ran tests and reported coverage gaps. Final Test suite: 132 passed; Codex browser checks were blocked. | GPT-6 Codex; effort: not recorded | Verify requested scenarios and report gaps without app changes. | [Test report](docs/05-test-report.md) |
+| Review | Reviewed source/security/comments; documented two minor findings; created sample collector and 12 offline tests. Suite: 144 passed. Codex did not run the real collector. | GPT-6 Codex; effort: not recorded | Perform scoped review and provide a manual review tool. | [Review](docs/06-review.md); [samples, awaiting human review](docs/07-sample-fixes.md) |
+| Deploy | Prepared Render plan, checked dependencies, added explicit Pydantic, checked local GET / and updated README. Recorded the user's deployment and manual results; Codex did not deploy. | GPT-6 Codex; effort: not recorded | Prepare deployment, document limits and record user results. | [Deploy plan](docs/08-deploy-plan.md); [live app](screenshots/live-working.png); [Render](screenshots/render-live.png) |
+| Automate | Added push/PR tests and badge; fixed pytest imports with pythonpath and python -m pytest. Local suite: 144 passed. Recorded existing SQLite fix reuse. | GPT-6 Codex; effort: not recorded | Automate checks and diagnose the first CI collection failure. | Stage 8 entries in this document: workflow, fix and verification |
+
+**User work, not Codex work:** The user manually deployed to Render and reported browser checks for a pip fix, faster repeat, blank input and unsupported input. Codex recorded these reports and ran local automated tests. The real sample collector was assigned to the user; the later ten-of-ten note does not identify its reviewer and conflicts with the sample document's pending status. It is not Codex-verified approval.
+
 ## Stage 1: Understand
 - Prompt: Read AGENTS.md and README.md. List ten beginner setup errors, describe who encounters them and when, write three user stories, and define the scope of a three-day build. Save the result in docs/01-understand.md and do not write app code.
 - What Codex did: Wrote the Understand-stage document with ten setup cases across the requested tools, an audience description, three user stories, and an in-scope and out-of-scope list.
@@ -231,7 +248,9 @@
 - Why this model/effort: Used the assigned session model for the scoped code/security review, manual review tool and offline validation; did not select a different model or effort setting.
 - Verification: Initial sandboxed baseline had 87 passes and 45 temporary-directory permission errors. Approved baseline retry: 132 passed, one cache warning, in 9.03s. After script/tests: 144 passed, including a docstring warning that was corrected. After that correction: 144 passed, one existing pytest cache warning, in 8.29s, exit code 0. After writing the review documents and evidence: 144 passed, one existing cache warning, in 7.82s. Each test process disabled dotenv loading with PYTHON_DOTENV_DISABLED=1; tests never called the collector entry point. Confirmed .env is ignored, untracked, and has no reachable path history. git log --all -S "AIza" returned no commits; filename-only key-pattern scans found no matches in tracked files or all 13 reachable commits. Git whitespace check passed, and app source/original tests have no diff. New files were also checked for trailing whitespace and final newlines.
 - Screenshot: None; this task performed source review and offline pytest checks.
-- Verification: Ran the real Gemini sample script. Reviewed 10 sample fixes. Result: 10 of 10 were good. Problems found: (write what you found, or "none").## Stage 7: Deploy
+- Manual sample note (reviewer not recorded; not verified by Codex): Ran the real Gemini sample script. Reviewed 10 sample fixes. Result: 10 of 10 were good. Problems found: (write what you found, or "none"). This original claim remains unresolved because docs/07-sample-fixes.md says "awaiting human review" and the problems field is unfinished.
+
+## Stage 7: Deploy
 
 ### Task 3.1: Preparation
 - Prompt: Read AGENTS.md, docs/02-plan.md (Day 3), docs/03-design.md, README.md, requirements.txt, .env.example and app/main.py. Do task 3.1 only: write docs/08-deploy-plan.md for Render free hosting with the specified build/start commands, environment variable names and Python 3.14, SQLite location and free-host limits; start Uvicorn on port 8000, check GET / returns 200 and stop it without reading or printing .env; check all app imports against requirements and add missing packages; update README with app purpose, ten errors, local setup, tests, known limits and the pending live URL; run pytest; record prompt, result, model and effort in Stage 7 and add Stage 8 if missing. Do not change app code. Live deployment remains for later.
@@ -268,3 +287,24 @@
 - Verification: Before the fix, `.venv\Scripts\pytest.exe` reproduced all five collection errors locally. After the configuration change, all 144 tests passed with plain pytest (14.64 seconds). After the workflow change, `.venv\Scripts\python.exe -m pytest` also passed all 144 tests (12.64 seconds), exit code 0. The sandbox initially blocked temporary-directory access (99 passed, 45 permission errors); approved retries outside the sandbox passed with one existing cache warning. Runs used Python 3.14.3, removed GEMINI_API_KEY from the process environment and set PYTHON_DOTENV_DISABLED=1; .env was not read or printed and Gemini was mocked. A new hosted Actions run has not been verified.
 - Model / effort: GPT-6 Codex; the exact model variant and effort setting were not exposed.
 - Reason: Used the assigned session model to diagnose and verify the small test-configuration fix.
+
+## Final audit
+
+- Date: 2026-12-14.
+- Prompt:
+  > Read AGENTS.md, README.md, EVIDENCE.md, docs/ (all files), .github/workflows/tests.yml and list the screenshots/ folder.
+  > Stage: Final audit. Do not change any app code.
+  > 1. In EVIDENCE.md, add a summary table at the TOP: one row per stage (Understand, Plan, Design, Build, Test, Review, Deploy, Automate) with columns: what Codex did, model and effort used, why, and evidence (doc or screenshot file). Use ONLY facts already written in this file and in docs/. If the effort for a stage was not recorded, write "not recorded". Do not invent any model, effort or result.
+  > 2. Mark clearly what was done by the user and not by Codex (for example: the Render deployment, and the manual browser tests).
+  > 3. Check that every screenshot named in EVIDENCE.md exists in screenshots/. List any that are missing. Do not create fake screenshots.
+  > 4. Check README.md: it has the live URL, the Tests badge, local setup, how to run tests, supported errors and known limits.
+  > 5. Check that no API key or secret appears in any tracked file (do not read .env). Check .env is ignored.
+  > 6. Check AGENTS.md describes the project, tech, rules and stages.
+  > 7. Run pytest. All tests must pass.
+  > 8. Write the findings in docs/09-final-audit.md as a checklist with pass / fail for each item, and list anything that needs the user's action.
+  > Add this prompt, result, model and effort to EVIDENCE.md under "Final audit".
+- Result: Added the eight-stage summary using only pre-audit evidence/docs, marked user deployment and browser tests, separated the malformed Stage 7 heading, and preserved the manual sample claim with its unresolved status clearly marked. Read requested files and listed all 15 screenshots. Both original screenshot links exist; no named screenshot is missing. Found one empty screenshot and documented it without replacing or fabricating evidence. Checked README, AGENTS and workflow. Wrote docs/09-final-audit.md with pass/fail checks and user actions. Only this evidence file and the new audit document changed.
+- Model / effort: GPT-6 (session-assigned model); effort: not recorded (not exposed). No exact variant is claimed.
+- Reason: Used the assigned session model for the documentation audit and existing-suite verification.
+- Verification: Scanned all 44 tracked files for common credential patterns without opening .env; reviewed text candidates (example placeholder and environment lookups) and all 14 nonempty screenshots, finding no exposed secret. Confirmed .env is ignored by .gitignore line 1 and untracked. Disabled dotenv loading and removed GEMINI_API_KEY from the test process. Initial sandbox run: 99 passed, 45 temporary-folder permission errors in 13.41s. Approved retry of `.venv\Scripts\python.exe -m pytest`: **144 passed**, one existing cache warning, in 15.21s (exit code 0). The stored Actions screenshot shows a successful hosted run; no new hosted run or live browser test was performed. The top summary does not derive historical settings from screenshot labels.
+- User actions: Replace or remove empty screenshots/stage4-gate4.png; reconcile sample-review approval and reviewer attribution with the pending documents; record any additional required manual browser checks. See docs/09-final-audit.md.
