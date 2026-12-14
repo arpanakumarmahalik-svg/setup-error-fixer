@@ -253,4 +253,11 @@
 
 ## Stage 8: Automate
 
-Not started. Task 3.4 is outside this preparation session.
+### Task 3.4: Automated tests
+- Prompt: Read AGENTS.md, docs/02-plan.md (task 3.4), pytest.ini, requirements.txt, README.md and tests/. Stage: Automate; do task 3.4 only. Create .github/workflows/tests.yml for every push and pull request, with one ubuntu-latest job: checkout, Python 3.14, upgrade pip, install requirements.txt, run pytest. Check official release pages for current action majors. Set permissions: contents: read; use no secrets or API key. Run pytest locally without GEMINI_API_KEY, without reading or printing .env; fix only test setup if a test needs a real key or network. Add a Tests badge near the README top using git remote get-url origin. Update Stage 8 with prompt, result, model, effort and the SQLite reuse automation. Do not change app code.
+- Result: Added the Tests workflow with the requested triggers, job, steps, Python version and read-only contents permission. No secrets or API keys were added. Added the linked README badge for arpanakumarmahalik-svg/setup-error-fixer, obtained from origin. Existing tests mock Gemini; no test setup or app changes were needed.
+- Action versions: Used actions/checkout@v7 and actions/setup-python@v7 after checking https://github.com/actions/checkout/releases/latest (v7.0.1) and https://github.com/actions/setup-python/releases/latest (v7.1.0).
+- Model / effort: GPT-6 Codex; the exact model variant and effort setting were not exposed.
+- Reason: Used the assigned session model for the scoped workflow, badge and offline test verification.
+- Verification: Ran `.venv\Scripts\python.exe -m pytest` on Python 3.14.3 with GEMINI_API_KEY removed from the process environment and PYTHON_DOTENV_DISABLED=1 so .env was not loaded, read or printed. Existing unit tests supply dummy configuration only to mocked clients. Initial sandbox run: 99 passed and 45 temporary-directory permission errors. Approved retry outside the sandbox: 144 passed, one existing pytest cache warning, in 12.74 seconds (exit code 0). No real Gemini calls were needed. Git diff whitespace check passed. A hosted GitHub Actions run remains pending until these changes are pushed; no hosted passing run is claimed.
+- Second automation: The app saves each completed fix in SQLite and automatically reuses it for repeat errors with the same lookup key, with no Gemini call.

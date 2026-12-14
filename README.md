@@ -1,5 +1,7 @@
 # Setup Error Fixer
 
+[![Tests](https://github.com/arpanakumarmahalik-svg/setup-error-fixer/actions/workflows/tests.yml/badge.svg)](https://github.com/arpanakumarmahalik-svg/setup-error-fixer/actions/workflows/tests.yml)
+
 ## What the app does
 Paste one setup error to get an explanation, numbered steps in simple English,
 and a final check. Gemini generates fixes. SQLite saves successful fixes for reuse.
